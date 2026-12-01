@@ -29,8 +29,9 @@
 
 ## 바로 보기
 
+- 웹에서 보기: <https://neil-jung.github.io/health-data-practice/>
 - 파일로 보기: [`docs/index.html`](docs/index.html)을 내려받아 브라우저로 열어요.
-- GitHub Pages: 저장소 설정 › Pages에서 `main` 브랜치의 `/docs` 폴더를 고르면 웹 주소로 열 수 있어요.
+- 고친 뒤에는 `python3 build.py`로 `docs/index.html`을 다시 만들어 올리면 웹 페이지도 바뀌어요 (GitHub Pages, `main` 브랜치 `/docs`).
 
 ## 폴더 구조
 
