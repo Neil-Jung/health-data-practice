@@ -1,0 +1,449 @@
+<div class="page">
+<header class="top">
+  <p class="kicker">고1 데이터 과학 · 공공데이터 스터디 노트</p>
+  <h1>한 데이터, <span class="hl">여러 가지 분석</span></h1>
+  <p class="lede">학생건강검사 데이터 하나를 <span class="ink-h">히트맵</span>으로 훑어보고, <span class="ink-r">회귀</span>·<span class="ink-c">군집</span>·<span class="ink-a">연관</span>으로 자세히 본 뒤, <span class="hl p">합쳐서</span> 새로운 것을 찾아요.</p>
+  <div class="pens" aria-label="이 노트의 색 약속">
+    <span class="ink-h"><i></i>보라 펜 = 히트맵</span><span class="ink-r"><i></i>파란 펜 = 회귀</span><span class="ink-c"><i></i>초록 펜 = 군집</span><span class="ink-a"><i></i>주황 펜 = 연관</span><span><span class="hl">형광펜</span> = 꼭 기억</span><span class="ink-x"><i></i>빨간 펜 = 주의</span>
+  </div>
+</header>
+</div>
+<nav class="toc" aria-label="차례">
+  <ol>
+    <li><a href="#s1">1 데이터셋</a></li><li><a href="#s2">2 원본</a></li><li><a href="#s3">3 전처리</a></li><li><a href="#s4">4 전처리 후</a></li>
+    <li><a href="#sH">5 히트맵</a></li><li><a href="#s5">6 회귀</a></li><li><a href="#s6">7 군집</a></li><li><a href="#s7">8 연관</a></li><li><a href="#s8">9 한번에</a></li>
+    <li><a href="#s9">10 통찰</a></li><li><a href="#s10">11 구글 시트</a></li><li><a href="#sR">12 보고서</a></li>
+  </ol>
+</nav>
+<main class="page">
+
+<!-- 1 -->
+<section id="s1" class="spread" aria-labelledby="h1x">
+  <div class="m">
+    <div class="sh"><span class="sno">1</span><h2 id="h1x">데이터셋</h2></div>
+    <p class="lead">교육부가 공개한 <span class="hl">학생건강검사 원시자료</span>예요.</p>
+    <div class="topic">
+      <span class="tlab">이번 분석의 주제</span>
+      <p class="tq">고1 학생의 <b class="t1">몸 상태</b>는 <b class="t2">생활 습관</b>, 그리고 <b class="t3">스스로 생각하는 체형</b>과 어떤 관계가 있을까요?</p>
+      <div class="tparts">
+        <div class="t1"><b>몸 상태</b><span>건강검사에서 잰 값</span><p>키 · 몸무게 · BMI(비만판정) · 수축기혈압 · 이완기혈압</p></div>
+        <div class="t2"><b>생활 습관</b><span>설문 답</span><p>라면 · 음료수 · 패스트푸드 · 아침식사 · 운동 · 수면 · 게임</p></div>
+        <div class="t3"><b>체형 생각과 행동</b><span>설문 답</span><p>스스로 생각한 체형 · 식단 조절 경험 · 운동 감량 경험</p></div>
+      </div>
+      <p class="small" style="margin:8px 0 0">+ 남녀를 나눠 비교하려고 <b>성별</b>도 남겨요. 이 주제에 필요한 <span class="hl">16개 속성</span>만 남기고, 나머지 94개는 <a href="#s3">3번 전처리</a>에서 빼요.</p>
+    </div>
+    <div class="card"><dl class="facts">
+      <dt>이름</dt><dd id="srcName"></dd>
+      <dt>파일</dt><dd id="srcFile"></dd>
+      <dt>제공</dt><dd>교육부 · <a id="srcUrl" target="_blank" rel="noopener">공공데이터포털(data.go.kr)</a></dd>
+      <dt>갱신일</dt><dd id="srcUpd" class="num"></dd>
+      <dt>이용허락범위</dt><dd id="srcLic"></dd>
+      <dt>크기</dt><dd class="num" id="srcSize"></dd>
+    </dl></div>
+  </div>
+  <div class="side">
+    <div class="note why"><span class="lab">왜 이 주제?</span>학교에서 잰 <b>몸 상태</b>와 매일의 <b>생활 습관</b>이 한 학생 줄에 함께 들어 있어요. 내 생활과 견주어 보며 「습관이 몸과 관련 있을까?」를 데이터로 확인할 수 있어요.</div>
+    <div class="note f"><span class="lab">주제가 먼저예요</span>데이터 과학 프로젝트의 1단계는 <b>문제 정의하기</b>예요. 주제를 정해야 어떤 속성을 남기고 뺄지 정할 수 있어요.</div>
+    <div class="note bg"><span class="lab">원시자료</span>가공하지 않은 표예요. 학생 한 명이 한 줄이에요.</div>
+    <div class="note tip"><span class="lab">표본조사</span>전국 학생 전부가 아니라, 골라 뽑은 학교만 조사했어요.</div>
+  </div>
+  <div class="m">
+    <h3>무엇이 들어 있나요?</h3>
+    <div class="tri">
+      <div><b>검진 결과</b>키 · 몸무게 · 혈압 · 시력 · 혈액 검사</div>
+      <div><b>설문 답</b>라면 · 음료수 · 패스트푸드 · 아침 · 운동 · 수면 · 게임 · 체형</div>
+      <div><b>한 표로 세 분석</b><span class="ink-r">숫자 둘 → 회귀</span><br><span class="ink-c">숫자로 묶기 → 군집</span><br><span class="ink-a">예/아니오 → 연관</span></div>
+    </div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note why"><span class="lab">왜 고1만?</span>혈압은 초1·초4·중1·<b>고1</b>만 측정해요. 고2·고3 혈압 칸은 모두 비어 있어요.</div>
+    <div class="note"><span class="lab">왜 이 데이터?</span>매일 겪는 생활이라 내 생활과 견주어 볼 수 있어요. 이용 제한도 없어요.</div>
+  </div>
+  <div class="kw" data-kw="s1"></div>
+</section>
+
+<!-- 2 -->
+<section id="s2" class="spread" aria-labelledby="h2x">
+  <div class="m">
+    <div class="sh"><span class="sno">2</span><h2 id="h2x">원본 데이터</h2></div>
+    <p class="lead">내려받은 파일 그대로예요. <span class="hl">110칸</span>을 옆으로 밀어 보세요.</p>
+    <div class="btnrow">
+      <div class="seg" role="group" aria-label="표에서 강조할 것" id="rawSeg"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="blank" aria-pressed="false">빈칸만</button><button type="button" data-f="bad" aria-pressed="false">이상한 값만</button></div>
+      <span class="small" id="rawCount" aria-live="polite"></span>
+    </div>
+    <div class="tablebox tall" tabindex="0" role="region" aria-label="원본 데이터 표본, 110개 열"><table id="rawTable"></table></div>
+    <div class="legend"><span><i class="sw" style="background:var(--blank)"></i>빈칸</span><span><i class="sw" style="background:var(--red-soft);border-color:var(--red)"></i>있을 수 없는 값</span></div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note tip"><span class="lab">숫자 코드</span>설문 답은 숫자예요. 라면 <b>2</b> = 일주일에 1~2번. 뜻은 코드북을 봐야 알아요.</div>
+    <div class="note why"><span class="lab">「체질량지수」 칸?</span>숫자가 아니라 <b>정상·비만</b> 같은 판정이 들어 있어요. 그래서 BMI는 다시 계산해요.</div>
+    <div class="note warn"><span class="lab">이상한 값</span>수축기혈압 10, 이완기혈압 742 → 입력 실수로 보여요.</div>
+  </div>
+  <div class="m">
+    <h3>칸마다 비어 있는 비율 <span class="small muted">(고1 <span id="g1n" class="num"></span>명)</span></h3>
+    <ul class="hbar" id="blankBars"></ul>
+    <p class="small muted" id="blankRest"></p>
+  </div>
+  <div class="side">
+    <div class="note bg"><span class="lab">왜 비었을까?</span><ul id="blankWhy"></ul></div>
+  </div>
+  <div class="kw" data-kw="s2"></div>
+</section>
+
+<!-- 3 -->
+<section id="s3" class="spread" aria-labelledby="h3x">
+  <div class="m">
+    <div class="sh"><span class="sno">3</span><h2 id="h3x">전처리 과정</h2></div>
+    <p class="lead">분석할 수 있게 다듬는 일, <span class="hl">전처리</span>예요. 단계를 눌러 보세요.</p>
+    <div class="stepper" role="tablist" aria-label="전처리 단계" id="ppTabs"></div>
+    <div class="ppviz">
+      <div class="ppcount"><div class="small muted">남은 학생(행)</div><div class="big num" id="ppRows" aria-live="polite"></div><div class="sub"><span id="ppCols" class="num"></span>개 속성(열)</div></div>
+      <div>
+        <svg id="colstrip" viewBox="0 0 496 22" width="100%" height="22" aria-hidden="true"></svg>
+        <svg id="dots" viewBox="0 0 496 112" width="100%" aria-hidden="true"></svg>
+        <div class="cap" id="dotCap"></div>
+      </div>
+    </div>
+    <div id="ppPanels"></div>
+  </div>
+  <div class="side" id="ppNotes"></div>
+  <div class="m">
+    <h3>다른 공공데이터에도 쓰는 전처리 순서</h3>
+    <ol class="checklist">
+      <li><div><b>범위 정하기</b> — 누구를 분석할지 (예: 고1만)</div></li>
+      <li><div><b>속성 정리</b> — 쓸 열만, 개인정보·민감 문항은 빼기</div></li>
+      <li><div><b>결측치</b> — 세어 보고, 지울지 채울지</div></li>
+      <li><div><b>이상치</b> — IQR로 찾고 <span class="hl">상식으로 판단</span></div></li>
+      <li><div><b>형식 · 새 속성</b> — 코드를 말로, BMI·0/1 만들기</div></li>
+      <li><div><b>기록 남기기</b> — 무엇을, 왜, 몇 개</div></li>
+    </ol>
+  </div>
+  <div class="side"><div class="note tip"><span class="lab">그대로 다시 써요</span>이 여섯 단계는 다른 공공데이터에도 그대로 쓸 수 있어요.</div></div>
+  <div class="kw" data-kw="s3"></div>
+</section>
+
+<!-- 4 -->
+<section id="s4" class="spread" aria-labelledby="h4x">
+  <div class="m">
+    <div class="sh"><span class="sno">4</span><h2 id="h4x">전처리 후 데이터</h2></div>
+    <p class="lead">한 줄에 학생 한 명, <span class="hl">빈칸·입력 실수 없는 표</span>가 됐어요.</p>
+    <div class="bignums"><div class="bn"><span class="lab">행(학생)</span><span class="big num" id="cleanRows"></span></div><div class="bn"><span class="lab">열(속성)</span><span class="big num" id="cleanCols"></span></div></div>
+    <div class="btnrow">
+      <button type="button" class="primary" id="copyAll">전체 복사 (10,201행)</button>
+      <button type="button" id="copy1k">1,000행만 복사</button>
+      <span class="flash" id="copyMsg" role="status" aria-live="polite"></span>
+    </div>
+    <div id="copyFb"></div>
+    <div class="tablebox tall" tabindex="0" role="region" aria-label="전처리 후 데이터 앞 30행"><table id="cleanTable"></table></div>
+    <p class="cap">앞 30행만 보여 줘요. 열 위의 글자(A, B, …)는 구글 시트의 열 이름이에요.</p>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note tip"><span class="lab">붙여 넣기</span>복사한 뒤 구글 시트 <b>A1</b> 칸에 붙여 넣으면 칸이 알맞게 나뉘어요. 머리글 줄도 함께 복사돼요.</div>
+    <div class="note"><span class="lab">느린 컴퓨터라면</span>1,000행만 복사해도 돼요. 11절에서 수식이 자동으로 바뀌어요.</div>
+    <div class="note bg"><span class="lab">CSV 파일</span>학생건강검사_고1_전처리.csv 파일도 따로 나눠 줘요. <span class="menu">파일 › 가져오기</span>로 열어요.</div>
+  </div>
+  <div class="kw" data-kw="s4"></div>
+</section>
+
+<!-- 5 heatmap -->
+<section id="sH" class="spread s-hm" aria-labelledby="hHx">
+  <div class="m">
+    <div class="sh"><span class="sno">5</span><h2 id="hHx">히트맵</h2></div>
+    <div class="qa"><span class="q">Q</span><span>여러 속성 중 어떤 것끼리 함께 움직일까요?</span><span class="a">A</span><span><span class="hl">색이 진한 칸</span>을 찾으면 한눈에 보여요.</span></div>
+    <div class="seg tabs" role="tablist" aria-label="히트맵 종류" id="hmTabs">
+      <button type="button" role="tab" id="hmT0" aria-controls="hmP0" aria-selected="true">① 상관계수</button>
+      <button type="button" role="tab" id="hmT1" aria-controls="hmP1" aria-selected="false" tabindex="-1">② 교차표</button>
+      <button type="button" role="tab" id="hmT2" aria-controls="hmP2" aria-selected="false" tabindex="-1">③ 밀도</button>
+    </div>
+    <div role="tabpanel" id="hmP0" aria-labelledby="hmT0" class="hmpanel">
+      <p class="small">칸 하나 = 두 속성의 <b>상관계수 <i class="math">r</i></b>. <span class="pos-t">빨강</span>은 함께 커지고, <span class="neg-t">파랑</span>은 반대로 움직여요. <b>칸을 눌러 보세요.</b></p>
+      <div class="btnrow">
+        <div class="seg" role="group" aria-label="넣을 속성" id="hmSet"><button type="button" data-s="m" aria-pressed="true">측정값 5개</button><button type="button" data-s="all" aria-pressed="false">설문 답도 넣기 (14개)</button></div>
+      </div>
+      <div class="ctrl"><label for="hmCut">이것보다 약한 칸 흐리게</label><input type="range" id="hmCut" min="0" max="0.8" step="0.2" value="0"><output id="hmCuto" for="hmCut"></output></div>
+      <div class="hmwrap" id="hmCorr"></div>
+      <div class="hmscale" id="hmScale" aria-hidden="true"></div>
+      <div class="hmdetail" id="hmDetail" aria-live="polite"></div>
+    </div>
+    <div role="tabpanel" id="hmP1" aria-labelledby="hmT1" class="hmpanel" hidden>
+      <p class="small">가로줄과 세로줄에 <b>범주형 속성</b>을 하나씩 놓고, 칸마다 학생 수를 색으로 칠해요. 고르고 싶은 두 속성을 직접 골라 보세요.</p>
+      <div class="btnrow selrow">
+        <label class="sl">가로줄 <select id="ctR"></select></label>
+        <button type="button" id="ctSwap" aria-label="가로줄과 세로줄 바꾸기">⇄</button>
+        <label class="sl">세로줄 <select id="ctC"></select></label>
+      </div>
+      <div class="btnrow"><div class="seg" role="group" aria-label="칸에 쓸 값" id="ctMode"><button type="button" data-m="n" aria-pressed="false">학생 수</button><button type="button" data-m="row" aria-pressed="true">가로줄마다 %</button></div></div>
+      <div class="btnrow"><span class="small muted">예시:</span><span class="seg" id="ctEx"></span></div>
+      <div class="hmwrap" id="ctGrid"></div>
+      <div class="hmdetail" id="ctDetail" aria-live="polite"></div>
+    </div>
+    <div role="tabpanel" id="hmP2" aria-labelledby="hmT2" class="hmpanel" hidden>
+      <p class="small">점이 1만 개가 넘으면 겹쳐서 어디에 몰렸는지 안 보여요. 바닥을 칸으로 나누고 <b>칸마다 학생 수</b>를 색으로 칠해요.</p>
+      <div class="btnrow selrow">
+        <label class="sl">가로축 <select id="dnX"></select></label>
+        <label class="sl">세로축 <select id="dnY"></select></label>
+        <div class="seg" role="group" aria-label="보기 방식" id="dnMode"><button type="button" data-m="heat" aria-pressed="true">칸으로</button><button type="button" data-m="dot" aria-pressed="false">점으로</button></div>
+      </div>
+      <div class="ctrl"><label for="dnBins">칸 수</label><input type="range" id="dnBins" min="8" max="48" step="1" value="24"><output id="dnBinso" for="dnBins"></output></div>
+      <div class="chart"><canvas id="dnPlot" role="img" aria-label="두 속성의 밀도 히트맵"></canvas></div>
+      <div class="hmscale" id="dnScale" aria-hidden="true"></div>
+      <p class="hmdetail" id="dnInfo" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note f"><span class="lab">히트맵</span>수치를 <b>색 또는 채도</b>로 나타내요. 비교할 것이 많을 때 패턴을 찾기 좋아요.</div>
+    <div class="note bg"><span class="lab">상관계수로 강약 보기</span><table class="rtab"><tbody>
+      <tr><td><i class="math">|r|</i> &lt; 0.2</td><td>거의 상관이 없다</td></tr>
+      <tr><td>0.2 ~ 0.4</td><td>약한 상관</td></tr>
+      <tr><td>0.4 ~ 0.6</td><td>상관이 있다</td></tr>
+      <tr><td>0.6 ~ 0.8</td><td>강한 상관</td></tr>
+      <tr><td>0.8 이상</td><td>매우 강한 상관</td></tr></tbody></table><span class="small muted">교과서 [표 Ⅱ-11]. 기준은 경우에 따라 다를 수 있어요.</span></div>
+    <div class="note why"><span class="lab">비슷한 속성은 하나로</span>교과서 사과 데이터는 종경·횡경 <i class="math">r</i> = 0.94라서 하나로 합쳤어요. 여기서는 <b>몸무게 · BMI <span id="hmWB"></span></b>이에요.</div>
+    <div class="note" id="hmCodeNote"><span class="lab">설문 답을 숫자로</span>순서대로 번호를 붙였어요.<ul class="small" id="hmCodes"></ul></div>
+    <div class="note warn"><span class="lab">색이 진해도</span>원인과 결과라는 뜻은 아니에요. 함께 움직인다는 것까지만 말해 줘요.</div>
+  </div>
+  <div class="kw" data-kw="sH"></div>
+</section>
+
+<!-- 5 -->
+<section id="s5" class="spread s-reg" aria-labelledby="h5x">
+  <div class="m">
+    <div class="sh"><span class="sno">6</span><h2 id="h5x">회귀분석</h2></div>
+    <p class="lead">두 속성을 <span class="hl">직접 골라</span> 직선으로 관계를 봐요.</p>
+    <div class="varpick">
+      <div class="vp"><span class="pl ink-r">x 독립 변수</span><span class="small muted">영향을 주는 쪽</span><div class="chips" id="pickX" role="group" aria-label="독립 변수 x 고르기"></div></div>
+      <button type="button" id="swapXY" class="swap" aria-label="x와 y 바꾸기">x ⇅ y</button>
+      <div class="vp"><span class="pl">y 종속 변수</span><span class="small muted">영향을 받는 쪽</span><div class="chips" id="pickY" role="group" aria-label="종속 변수 y 고르기"></div></div>
+    </div>
+    <div class="dirfb" id="dirFb" aria-live="polite"></div>
+    <div class="combos"><p class="hand">조합 골라 보기 <span class="small muted" style="font-family:inherit;font-weight:500">— 상관이 있는 짝, 반대로 움직이는 짝, 거의 상관없는 짝</span></p><div class="seg tabs" role="tablist" aria-label="조합 묶음" id="regExTabs"></div><div class="combolist" id="regEx"></div></div>
+    <div class="qa"><span class="q">Q</span><span id="regQ"></span><span class="a">A</span><span id="regA"></span></div>
+    <div class="btnrow">
+      <div class="seg" role="group" aria-label="볼 학생" id="regSeg"><button type="button" data-g="all" aria-pressed="true">전체</button><button type="button" data-g="m" aria-pressed="false">남학생</button><button type="button" data-g="f" aria-pressed="false">여학생</button></div>
+      <div class="seg" role="group" aria-label="보기 방식" id="regMode"><button type="button" data-m="fit" aria-pressed="true">회귀선 보기</button><button type="button" data-m="draw" aria-pressed="false">내가 직선 그리기</button></div>
+    </div>
+    <div class="chart"><canvas id="regPlot" role="img" aria-label="산점도와 회귀선"></canvas></div>
+    <div id="regFit">
+      <div class="bignums" id="regStats"></div>
+      <p class="swapline small" id="swapLine"></p>
+      <div class="ctrl"><label for="regX" id="regXl">x 값을 넣어 보세요</label><input type="range" id="regX" min="35" max="130" step="0.5" value="70"><output for="regX" id="regXo">70 kg</output></div>
+      <p id="regPred" aria-live="polite"></p>
+    </div>
+    <div id="regDraw" hidden>
+      <p class="small">파란 동그라미 두 개를 위아래로 끌거나, 아래 막대를 움직여 직선을 그려 보세요. 빨간 세로선이 <b>오차</b>예요.</p>
+      <div class="ctrl"><label for="hL" id="hLl">왼쪽 점</label><input type="range" id="hL" min="70" max="190" step="0.5" value="110"><output id="hLo" for="hL"></output></div>
+      <div class="ctrl"><label for="hR" id="hRl">오른쪽 점</label><input type="range" id="hR" min="70" max="190" step="0.5" value="110"><output id="hRo" for="hR"></output></div>
+      <div class="cmp" aria-live="polite" id="sseBox"></div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="btnrow"><button type="button" class="acc" id="snapBtn">가장 좋은 직선으로</button><button type="button" id="resetLine">다시 그리기</button></div>
+    </div>
+    <div class="memo"><span class="remember">이것만 기억해요</span><p id="regMemo"></p></div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note f"><span class="lab">회귀식</span><div class="mathline"><i>ŷ</i> = <i>a</i><i>x</i> + <i>b</i></div><div class="mathline" id="eqNote"></div><span class="small" id="slopeNote"></span></div>
+    <div class="note bg"><span class="lab">회귀선은 어떤 직선?</span>점과 직선 사이 거리(오차)를 제곱해 모두 더한 값, <b>오차 제곱합</b>이 가장 작은 직선이에요. 직접 그려서 확인해 보세요.</div>
+    <div class="note f"><span class="lab">결정계수 R²</span><i>y</i>가 학생마다 다른 정도 중 <i>x</i>로 설명되는 비율이에요. 0~1, 1에 가까울수록 잘 맞아요. <b><i>x</i>와 <i>y</i>를 바꿔도 같아요.</b></div>
+    <div class="note warn"><span class="lab">상관관계 ≠ 인과관계</span>함께 움직인다고 <i>x</i> 때문에 <i>y</i>가 바뀐다고 할 수는 없어요.</div>
+    <div class="note bg"><span class="lab">독립 변수 · 종속 변수</span>영향을 <b>주는</b> 속성 = 독립 변수(<i>x</i>)<br>영향을 <b>받는</b> 속성 = 종속 변수(<i>y</i>)<br><span class="small">교과서 예: 공부 시간 → 점수, 키 → 몸무게</span></div>
+    <div class="note tip"><span class="lab">측정값과 설문 답</span><b>측정값 5개</b>는 숫자로 잰 값이라 회귀분석에 잘 맞아요. <b>설문 답 9개</b>는 「먹지 않음 0, 1~2번 1 …」처럼 순서대로 붙인 번호예요. 점이 줄지어 모이고, 결과는 <b>대략적인 비교</b>로만 읽어요. 번호 규칙은 <a href="#sH">5번 히트맵</a> 여백에 있어요.</div>
+    <div class="note why"><span class="lab">음의 상관 읽기</span><i>r</i>이 음수면 <i>x</i>가 클수록 <i>y</i>가 작아요. 회귀선이 <b>오른쪽 아래로</b> 내려가고, 기울기도 음수예요.</div>
+  </div>
+  <div class="kw" data-kw="s5"></div>
+</section>
+
+<!-- 6 -->
+<section id="s6" class="spread s-clu" aria-labelledby="h6x">
+  <div class="m">
+    <div class="sh"><span class="sno">7</span><h2 id="h6x">군집분석</h2></div>
+    <div class="qa"><span class="q">Q</span><span>BMI와 혈압만 보고 비슷한 학생끼리 묶으면?</span><span class="a">A</span><span><span class="hl g">세 무리</span>로 나뉘어요. 정답은 없어요.</span></div>
+    <div class="btnrow">
+      <button type="button" class="acc" id="kmPreset">구글 시트와 같은 시작점</button>
+      <button type="button" id="kmReset">처음으로</button>
+      <button type="button" class="primary" id="kmStep">한 단계</button>
+      <button type="button" id="kmEnd">끝까지</button>
+      <button type="button" id="kmPlay" aria-pressed="false">자동 재생</button>
+    </div>
+    <div class="filters">
+      <div class="ctrl"><label for="kmK">군집 수 k</label><input type="range" id="kmK" min="2" max="5" step="1" value="3"><output id="kmKo" for="kmK">3</output></div>
+      <div class="ctrl"><label for="kmRange">단계</label><input type="range" id="kmRange" min="0" max="12" step="1" value="0"><output for="kmRange" id="kmRangeO">0</output></div>
+    </div>
+    <div class="chart"><canvas id="kmPlot" tabindex="0" role="img" aria-label="BMI와 수축기혈압 산점도. 큰 표시는 중심점이에요. 숫자 키로 중심점을 고르고 화살표 키로 옮겨요."></canvas></div>
+    <p class="cap"><b class="ink-c">큰 표시(중심점)를 끌어서</b> 시작 자리를 바꿔 보세요. 키보드: 숫자 키로 고르고 화살표로 옮기기, Enter = 끝까지.</p>
+    <div class="status" id="kmStatus" aria-live="polite"></div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note bg"><span class="lab">k-평균 군집화</span><ol><li>중심점 <i>k</i>개 놓기</li><li>가장 가까운 중심점으로 나누기</li><li>평균 자리로 중심점 옮기기</li><li>안 움직일 때까지 2~3 반복</li></ol></div>
+    <div class="note why"><span class="lab">왜 표준화?</span>BMI는 13~50, 혈압은 76~187. 크기가 달라 그대로 재면 혈압이 거리를 거의 다 정해요.</div>
+    <div class="note f"><span class="lab">표준화</span><div class="mathline"><i>z</i> = <span class="frac"><span>값 − 평균</span><span>표준편차</span></span></div><span class="small" id="zNote"></span></div>
+    <div class="note warn"><span class="lab">시작 자리에 따라</span>결과가 조금 달라질 수 있어요. 끌어서 직접 확인해 보세요.</div>
+  </div>
+  <div class="m">
+    <h3>세 군집의 모습 <span class="small muted">(구글 시트와 같은 시작점의 결과)</span></h3>
+    <div class="grid3" id="ccards"></div>
+    <h3>군집을 몇 개로 할까요?</h3>
+    <div class="chart elbow" id="elbow"></div>
+  </div>
+  <div class="side">
+    <div class="note f"><span class="lab">오차 제곱합</span>학생과 자기 중심점 사이 거리의 제곱을 모두 더한 값이에요. 작을수록 잘 뭉쳐 있어요.</div>
+    <div class="note tip"><span class="lab">팔꿈치 모양</span><i>k</i>를 늘리면 늘 줄어요. 줄어드는 폭이 갑자기 작아지는 곳(여기서는 <b>k = 3</b>)을 많이 골라요.</div>
+    <div class="note"><span class="lab">막대의 세로선</span>전체 학생의 비율이에요. 막대가 선보다 길면 그 군집에 더 많아요.</div>
+  </div>
+  <div class="kw" data-kw="s6"></div>
+</section>
+
+<!-- 7 -->
+<section id="s7" class="spread s-asc" aria-labelledby="h7x">
+  <div class="m">
+    <div class="sh"><span class="sno">8</span><h2 id="h7x">연관분석</h2></div>
+    <div class="qa"><span class="q">Q</span><span>라면을 자주 먹는 학생은 패스트푸드도 자주 먹을까요?</span><span class="a">A</span><span><span class="hl p" id="qaLift"></span></span></div>
+    <h3>규칙 만들기</h3>
+    <div class="picker"><span class="pl ink-a">A (조건)</span><span class="small muted">최대 2개</span><div class="chips" id="pickA" role="group" aria-label="조건 A 항목"></div></div>
+    <div class="picker b"><span class="pl">B (결과)</span><div class="chips" id="pickB" role="group" aria-label="결과 B 항목"></div></div>
+    <div class="btnrow"><span class="small muted">예시:</span><span id="exBtns" class="seg"></span></div>
+    <div class="venn" aria-live="polite">
+      <div class="vrow"><span><b class="ink-a">A</b></span><div class="vtrack"><div class="vseg a" id="vA"></div><div class="vseg ab" id="vAB1"></div></div></div>
+      <div class="vrow"><span><b>B</b></span><div class="vtrack"><div class="vseg b" id="vB"></div><div class="vseg ab" id="vAB2"></div></div></div>
+      <div class="vlab" id="vLab"></div>
+    </div>
+    <div class="bignums" id="ruleBig"></div>
+    <p class="sentence" id="ruleSentence"></p>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note f live"><span class="lab">지지도</span>전체 중 A와 B가 함께 있는 비율<div class="mathline">= <span class="frac"><span><i>n</i>(A∩B)</span><span><i>N</i></span></span> = <span class="frac"><span id="fx1"></span><span id="fx2"></span></span> <span class="nw">≈ <span id="fx3"></span></span></div></div>
+    <div class="note f live"><span class="lab">신뢰도</span>A가 있는 학생 중 B도 있는 비율<div class="mathline">= <span class="frac"><span><i>n</i>(A∩B)</span><span><i>n</i>(A)</span></span> = <span class="frac"><span id="fy1"></span><span id="fy2"></span></span> <span class="nw">≈ <span id="fy3"></span></span></div></div>
+    <div class="note f live"><span class="lab">향상도</span>신뢰도가 B의 원래 비율의 몇 배인지<div class="mathline">= <span class="frac"><span>신뢰도</span><span>B의 지지도</span></span> = <span class="frac"><span id="fz1"></span><span id="fz2"></span></span> <span class="nw">≈ <span id="fz3"></span></span></div></div>
+    <div class="note tip"><span class="lab">향상도 읽기</span>1보다 크면 함께 더 자주 · 1이면 관계없음 · 1보다 작으면 덜 나타나요.</div>
+  </div>
+  <div class="m">
+    <h3>규칙 찾아보기</h3>
+    <div class="filters">
+      <div class="ctrl"><label for="minS">최소 지지도</label><input type="range" id="minS" min="0.01" max="0.3" step="0.005" value="0.03"><output id="minSo" for="minS"></output></div>
+      <div class="ctrl"><label for="minC">최소 신뢰도</label><input type="range" id="minC" min="0" max="0.95" step="0.05" value="0.2"><output id="minCo" for="minC"></output></div>
+    </div>
+    <div class="btnrow">
+      <label for="ruleQ" class="vh">항목 이름으로 찾기</label><input type="search" id="ruleQ" placeholder="항목 이름으로 찾기 (예: 라면)">
+      <label for="ruleSort" class="vh">정렬</label><select id="ruleSort"><option value="l">향상도 높은 순</option><option value="c">신뢰도 높은 순</option><option value="s">지지도 높은 순</option></select>
+      <span class="small" id="ruleCount" aria-live="polite"></span>
+    </div>
+    <div class="tablebox" tabindex="0" role="region" aria-label="연관 규칙 표"><table id="ruleTable"></table></div>
+    <div class="btnrow"><button type="button" id="ruleMore">10개 더 보기</button></div>
+  </div>
+  <div class="side">
+    <div class="note bg"><span class="lab">장바구니 비유</span>학생 한 명 = 장바구니 하나, 값이 1인 0/1 항목 = 담긴 물건이에요.</div>
+    <div class="note"><span class="lab">표 읽기</span>A에는 항목을 1~2개 넣었어요. 색칠한 줄은 예시 규칙이에요. 막대의 세로선은 향상도 1이에요.</div>
+  </div>
+  <div class="kw" data-kw="s7"></div>
+</section>
+
+<!-- 8 -->
+<section id="s8" class="spread" aria-labelledby="h8x">
+  <div class="m">
+    <div class="sh"><span class="sno">9</span><h2 id="h8x">세 가지를 한번에</h2></div>
+    <p class="lead">같은 학생 무리를 <span class="ink-r">회귀</span> · <span class="ink-c">군집</span> · <span class="ink-a">연관</span>으로 <span class="hl">동시에</span> 봐요.</p>
+    <div class="seg" role="group" aria-label="학생 무리 고르기" id="cmbSeg"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="panel2"><h4 class="ink-r">회귀: 몸무게 → 수축기혈압</h4><div class="chart"><canvas id="cmbReg" role="img" aria-label="고른 무리의 몸무게와 혈압 산점도와 회귀선"></canvas></div><div id="cmbRegTxt" class="small"></div></div>
+      <div class="panel2"><h4 class="ink-c">군집: BMI와 수축기혈압</h4><div class="chart"><canvas id="cmbClu" role="img" aria-label="고른 무리의 군집 위치"></canvas></div><div id="cmbCluTxt" class="small"></div></div>
+    </div>
+    <div class="panel2" style="margin-top:10px"><h4 class="ink-a">연관: 이 무리 안에서 향상도가 높은 규칙</h4>
+      <div class="tablebox" style="border:0"><table id="cmbRules"></table></div>
+    </div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note live"><span class="lab">이 무리 한 줄 요약</span><div id="cmbSum" aria-live="polite"></div></div>
+    <div class="note why" id="cmbWhy"><span class="lab">군집 안 기울기가 작은 이유</span>군집은 혈압으로도 나눠서, 한 군집 안에서는 혈압의 폭이 좁아요.</div>
+    <div class="note"><span class="lab">규칙 기준</span>무리 안에서 지지도 0.05 이상, 신뢰도 0.3 이상. 무리 안에서 모두 같은 항목(예: 여학생 무리의 여학생)은 뺐어요.</div>
+    <div class="note"><span class="lab">점선</span>전체 학생의 회귀선이에요.</div>
+  </div>
+  <div class="kw" data-kw="s8"></div>
+</section>
+
+<!-- 9 -->
+<section id="s9" class="spread" aria-labelledby="h9x">
+  <div class="m">
+    <div class="sh"><span class="sno">10</span><h2 id="h9x">새로운 통찰</h2></div>
+    <p class="lead">분석을 <span class="hl">합쳐서</span> 알게 된 것 여섯 가지예요. 먼저 <span class="hl p">예상</span>하고 확인을 눌러요.</p>
+    <ol class="inslist" id="insList"></ol>
+    <div class="btnrow"><button type="button" id="revealAll">모든 답 보기</button></div>
+  </div>
+  <div class="side"><div class="note tip"><span class="lab">예상 → 확인</span>틀려도 괜찮아요. 생각과 데이터가 얼마나 다른지가 바로 통찰이에요.</div><div class="note"><span class="lab">카드 읽는 법</span><ol class="small"><li><b>한 줄 결론</b></li><li><b>근거 숫자</b> 큰 글씨</li><li><b>어떻게 알았나요</b>: 분석 순서</li><li><b>그래서?</b> · <b>더 생각해 보기</b></li></ol></div></div>
+  <div id="insRows" style="display:contents"></div>
+  <div class="kw" data-kw="s9"></div>
+</section>
+
+<!-- 10 -->
+<section id="s10" class="spread" aria-labelledby="h10x">
+  <div class="m">
+    <div class="sh"><span class="sno">11</span><h2 id="h10x">구글 시트로 직접 해 보기</h2></div>
+    <p class="lead">이 페이지의 숫자를 <span class="hl">구글 시트로 똑같이</span> 계산해 봐요. 노란 칸이 나와야 할 값이에요.</p>
+    <div class="gscopy">
+      <p class="small" style="margin:0 0 6px"><b>① 실습 데이터 복사</b> — 누른 뒤 구글 시트 <b>A1</b>에 붙여 넣어요.</p>
+      <div class="btnrow" style="margin:0">
+        <button type="button" class="primary" id="gsCopyAll">전체 복사 (10,201행)</button>
+        <button type="button" id="gsCopy1k">1,000행만 복사</button>
+        <span class="flash" id="gsCopyMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div id="gsCopyFb"></div>
+      <p class="small muted" style="margin:6px 0 0">컴퓨터가 느리면 1,000행만 복사해도 돼요. 누른 쪽에 맞춰 아래 수식이 자동으로 바뀌어요.</p>
+    </div>
+    <div class="btnrow"><span class="small"><b>② 붙여 넣은 데이터</b></span><div class="seg" role="group" aria-label="붙여 넣은 데이터 크기" id="gsSeg"><button type="button" data-n="full" aria-pressed="true">전체 10,201행</button><button type="button" data-n="1k" aria-pressed="false">1,000행</button></div></div>
+    <p class="small muted" id="gsNote"></p>
+    <div id="gsBody"></div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note tip"><span class="lab">아래로 채우기</span>칸 오른쪽 아래 작은 네모(채우기 핸들)를 두 번 눌러요. 또는 범위를 고르고 <kbd>Ctrl</kbd>+<kbd>D</kbd> (맥 <kbd>⌘</kbd>+<kbd>D</kbd>).</div>
+    <div class="note f"><span class="lab">STDEV</span>표본 표준편차예요. 이 페이지도 같은 방법으로 계산해요.</div>
+    <div class="note why"><span class="lab">왜 숫자가 똑같을까?</span>시작 중심점 (−0.5, −1), (−0.3, 0.6), (2, 0.8)과 계산 방법이 같아서예요. 시작 자리를 바꾸면 조금 달라질 수 있어요.</div>
+    <div class="note"><span class="lab">값만 붙여넣기</span><span class="menu">편집 › 특수 붙여넣기 › 값만</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, 맥 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>)</div>
+    <div class="note warn"><span class="lab">#NAME? · #REF!</span>함수 이름 철자를 확인하세요. 구분 기호는 한국어 시트에서도 쉼표(,)예요. <b>#REF!</b>가 나오면 시트 이름이 「시트1」 · 「계산」인지 확인해요.</div>
+    <div class="note why"><span class="lab">왜 열을 추가해요?</span>붙여 넣으면 시트가 <b>AD열</b>에서 끝나요. 학생마다 계산하는 값(표준화, 거리, 군집)은 그 옆 <b>AE~AP열</b>에, 결과 숫자는 <b>「계산」 시트</b>에 모아요.</div>
+    <div class="note bg"><span class="lab">피벗 테이블</span><span class="menu">삽입 › 피벗 테이블</span>: 행 성별(B), 열 군집(AJ), 값 개수 → 성별 × 군집 학생 수.</div>
+  </div>
+  <div class="kw" data-kw="s10"></div>
+</section>
+
+<!-- 12 report -->
+<section id="sR" class="spread s-rp" aria-labelledby="hRx">
+  <div class="m">
+    <div class="sh"><span class="sno">12</span><h2 id="hRx">보고서 쓰기</h2></div>
+    <p class="lead">보고서의 목표는 데이터를 <b>설명</b>하는 것이 아니에요. 데이터에서 <span class="hl">새로운 통찰 · 새로운 지식</span>을 찾아 <b>결론</b>으로 쓰는 거예요.</p>
+    <div class="vsq" id="vsq">
+      <p class="hand">둘 중 어느 결론이 「새로운 통찰」일까요?</p>
+      <div class="vsopts" role="group" aria-label="결론 고르기">
+        <button type="button" data-v="a" aria-pressed="false"><b>A</b><span>몸무게와 수축기혈압의 상관계수는 <span id="vsR"></span>이고, 몸무게가 많을수록 혈압이 높은 편이다.</span></button>
+        <button type="button" data-v="b" aria-pressed="false"><b>B</b><span>몸무게는 혈압 차이의 약 <span id="vsR2"></span>만 설명하고, 같은 몸무게여도 남학생 혈압이 더 높다. 혈압을 볼 때는 몸무게와 <b>성별</b>을 함께 봐야 한다.</span></button>
+      </div>
+      <p class="vsr" id="vsr" aria-live="polite"></p>
+    </div>
+    <h3>추천 보고서 4가지</h3>
+    <p class="small muted" style="margin:0 0 6px">주제는 1번의 큰 주제를 따라가요. 하나를 골라 그대로 써도 되고, 조합을 바꿔 나만의 질문을 만들어도 돼요.</p>
+    <div class="seg tabs rptabs" role="tablist" aria-label="추천 보고서" id="rpTabs"></div>
+    <div role="tabpanel" id="rpPanel" class="rppanel" tabindex="0"></div>
+  </div>
+  <div class="side">
+    <svg class="arw" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4C18 2 10 6 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14l1-7M4 14l7-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="note f"><span class="lab">보고서 6단계</span>교과서의 데이터 과학 프로젝트 단계를 그대로 써요.<ol class="small"><li>문제 정의하기</li><li>데이터 수집 및 특성 파악하기</li><li>데이터 전처리하기</li><li>탐색적 데이터 분석하기</li><li>데이터 모델링하기</li><li>결과 해석 및 공유하기</li></ol></div>
+    <div class="note tip"><span class="lab">새로운 통찰 쓰는 순서</span><ol class="small"><li><b>관찰</b>: 한 분석에서 본 것</li><li><b>연결</b>: 다른 분석을 합쳐 보니</li><li><b>새 지식</b>: 그래서 새로 알게 된 것</li><li><b>활용</b>: 어디에 쓸 수 있을까</li><li><b>한계</b>: 이 데이터로는 모르는 것</li></ol></div>
+    <div class="note warn"><span class="lab">결론에서 조심</span>「~때문이다」 대신 「~와 함께 나타난다」, 「~일 수 있다」처럼 써요. 데이터는 원인까지 말해 주지 않아요.</div>
+    <div class="note"><span class="lab">예시 문체</span>예시는 보고서에서 많이 쓰는 <b>개조식</b>(~함, ~임)으로 썼어요.</div>
+  </div>
+  <div class="m">
+    <h3>제출 전 점검</h3>
+    <div class="chk" id="rpCheck"></div>
+  </div>
+  <div class="side">
+    <div class="note bg"><span class="lab">점검표</span>교과서 프로젝트의 「체크 사항」을 보고서용으로 바꿨어요. 마지막 두 줄이 이 보고서의 핵심이에요.</div>
+  </div>
+  <div class="kw" data-kw="sR"></div>
+</section>
+
+<div class="more card">
+  <h3 style="margin-top:4px">다른 공공데이터로도 해 볼 수 있어요</h3>
+  <p class="small muted">이 페이지에서는 분석하지 않았어요.</p>
+  <ul class="small">
+    <li><a href="https://data.seoul.go.kr/dataList/OA-15182/F/1/datasetView.do" target="_blank" rel="noopener">서울시 공공자전거 따릉이 대여이력</a>(서울 열린데이터광장 OA-15182) — <span class="ink-r">날씨와 합쳐 대여 건수 예측(회귀)</span>, <span class="ink-c">대여소 묶기(군집)</span>, <span class="ink-a">출발·도착 대여소 짝(연관)</span></li>
+    <li><a href="https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%ED%95%99%EC%83%9D%20%EC%B2%B4%EA%B2%A9" target="_blank" rel="noopener">서울특별시 학생 체격 현황 통계</a>(공공데이터포털에서 검색) — 학생 체격 자료로 회귀·군집 연습</li>
+  </ul>
+</div>
+<details class="selftest" id="selftest"><summary>이 페이지의 숫자 점검 결과 <span id="stSum"></span></summary><p class="small muted">페이지가 열릴 때 데이터로 다시 계산해서, 미리 적어 둔 값과 맞는지 확인해요.</p><ol id="stList"></ol></details>
+<footer>자료: 교육부, 「교육부_학생건강검사 표본조사 rawdata」(2025년 학생건강검사 원시자료), 공공데이터포털. 이 페이지의 모든 숫자는 페이지 안에 담긴 데이터로 계산했어요.</footer>
+</main>
